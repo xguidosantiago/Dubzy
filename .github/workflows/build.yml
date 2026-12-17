@@ -17,7 +17,10 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
+      # Se clona a mano: actions/checkout no soporta repos con formato SHA-256
+      - name: Descargar el codigo
+        shell: bash
+        run: git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
 
       - name: Configurar
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
