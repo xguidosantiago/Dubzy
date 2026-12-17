@@ -1,0 +1,51 @@
+# Compila DUBZY FX y DUBZY SYNTH para Windows y macOS en los servidores de GitHub.
+# Subí esta carpeta a un repo de GitHub, entrá a la pestaña "Actions",
+# elegí "Build DUBZY" -> "Run workflow", y descargá los plugins desde "Artifacts".
+name: Build DUBZY
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar VST3 (Windows)
+        if: runner.os == 'Windows'
+        run: cmake --build build --config Release --target DubzyFX_VST3 DubzySynth_VST3 --parallel
+
+      - name: Compilar VST3 + AU (macOS)
+        if: runner.os == 'macOS'
+        run: cmake --build build --config Release --target DubzyFX_VST3 DubzySynth_VST3 DubzyFX_AU DubzySynth_AU --parallel
+
+      - name: Subir plugins (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DUBZY-Windows-VST3
+          path: |
+            build/DubzyFX_artefacts/Release/VST3/
+            build/DubzySynth_artefacts/Release/VST3/
+
+      - name: Subir plugins (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DUBZY-macOS-VST3-AU
+          path: |
+            build/DubzyFX_artefacts/Release/VST3/
+            build/DubzySynth_artefacts/Release/VST3/
+            build/DubzyFX_artefacts/Release/AU/
+            build/DubzySynth_artefacts/Release/AU/
