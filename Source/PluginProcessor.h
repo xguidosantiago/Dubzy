@@ -27,7 +27,7 @@ public:
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return dubzy::kIsSynth ? "DUBZY SYNTH" : "DUBZY FX"; }
-    bool acceptsMidi() const override  { return dubzy::kIsSynth; }
+    bool acceptsMidi() const override  { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 10.0; }
@@ -80,7 +80,7 @@ private:
         std::atomic<float>* oscA {}; std::atomic<float>* oscB {}; std::atomic<float>* oscBTune {}; std::atomic<float>* oscMix {};
         std::atomic<float>* fm {}; std::atomic<float>* pw {}; std::atomic<float>* detune {}; std::atomic<float>* sub {};
         std::atomic<float>* attack {}; std::atomic<float>* decay {}; std::atomic<float>* depth {}; std::atomic<float>* inGain {};
-        std::atomic<float>* pattern {}; std::atomic<float>* rate {}; std::atomic<float>* swing {};
+        std::atomic<float>* trigMode {}; std::atomic<float>* pattern {}; std::atomic<float>* rate {}; std::atomic<float>* swing {};
         std::atomic<float>* gate {}; std::atomic<float>* accent {}; std::atomic<float>* prob {};
         std::atomic<float>* fMode {}; std::atomic<float>* cutoff {}; std::atomic<float>* reso {}; std::atomic<float>* fenv {};
         std::atomic<float>* lfoRate {}; std::atomic<float>* lfoDepth {};

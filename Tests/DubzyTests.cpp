@@ -198,6 +198,72 @@ int main (int argc, char** argv)
         check (loud > 0.05f && quiet < loud * 0.05f, "gate recorta la entrada (silencio " + String (quiet, 4) + " / golpe " + String (loud, 3) + ")");
     }
 
+    // 4c) Modo MIDI: el golpe sigue a las notas del piano roll (sin patrón)
+    {
+        proc.applyFactoryPreset (0);
+        for (auto* id : { dubzy::ids::dlMix, dubzy::ids::rvMix, dubzy::ids::phMix, dubzy::ids::dMix })
+            proc.apvts.getParameter (id)->setValueNotifyingHost (0.0f);
+        auto* tm = proc.apvts.getParameter (dubzy::ids::trigMode);
+        tm->setValueNotifyingHost (tm->convertTo0to1 (1.0f));
+        proc.prepareToPlay (kSr, kBlock);
+        ph.ppq = 0.0;
+        const int onB = (int) (0.5 * kSr / kBlock), offB = (int) (1.0 * kSr / kBlock), total = (int) (2.0 * kSr / kBlock);
+        AudioBuffer<float> cap (2, total * kBlock); cap.clear();
+        AudioBuffer<float> buf (2, kBlock);
+        const int before = proc.uiTriggerCount.load();
+        double phs = 0.0;
+        for (int b = 0; b < total; ++b)
+        {
+            MidiBuffer midi;
+            if (b == onB)  midi.addEvent (MidiMessage::noteOn (1, 50, (uint8) 110), 0);
+            if (b == offB) midi.addEvent (MidiMessage::noteOff (1, 50), 0);
+            for (int k = 0; k < kBlock; ++k)
+            {
+                phs += 110.0 / kSr; if (phs >= 1.0) phs -= 1.0;
+                const float x = dubzy::kIsSynth ? 0.0f : (float) (2.0 * phs - 1.0) * 0.3f;
+                buf.setSample (0, k, x); buf.setSample (1, k, x);
+            }
+            proc.processBlock (buf, midi);
+            ph.ppq += kBlock / kSr * ph.bpm / 60.0;
+            for (int c = 0; c < 2; ++c) cap.copyFrom (c, b * kBlock, buf, c, 0, kBlock);
+        }
+        auto rms = [&] (double t0, double d) { return cap.getRMSLevel (0, (int) (t0 * kSr), (int) (d * kSr)); };
+        const float pre = rms (0.05, 0.4), during = rms (0.6, 0.3), after = rms (1.8, 0.15);
+        const int trig = proc.uiTriggerCount.load() - before;
+        check (trig == 1 && during > 0.02f && pre < during * 0.02f && after < during * 0.05f,
+               "modo MIDI: 1 golpe por nota (antes " + String (pre, 4) + " / nota " + String (during, 3) + " / despues " + String (after, 4) + ")");
+        tm->setValueNotifyingHost (0.0f);
+    }
+
+    // 4d) FX en modo OFF: sin gate, la señal pasa entera
+    if (! dubzy::kIsSynth)
+    {
+        proc.applyFactoryPreset (0);
+        auto* tm = proc.apvts.getParameter (dubzy::ids::trigMode);
+        tm->setValueNotifyingHost (tm->convertTo0to1 (2.0f));
+        for (auto* id : { dubzy::ids::dlMix, dubzy::ids::rvMix, dubzy::ids::phMix, dubzy::ids::dMix })
+            proc.apvts.getParameter (id)->setValueNotifyingHost (0.0f);
+        proc.prepareToPlay (kSr, kBlock);
+        ph.ppq = 0.0;
+        AudioBuffer<float> cap (2, (int) (kSr * 1.0)); cap.clear();
+        render (proc, ph, 1.0, { 45, 52, 57 }, &cap, 0);
+        const float a1 = cap.getRMSLevel (0, (int) (0.05 * kSr), (int) (0.04 * kSr));
+        const float a2 = cap.getRMSLevel (0, (int) (0.55 * kSr), (int) (0.04 * kSr));
+        check (a1 > 0.05f && std::abs (a1 - a2) < a1 * 0.3f, "modo OFF: sin recorte (" + String (a1, 3) + " / " + String (a2, 3) + ")");
+        tm->setValueNotifyingHost (0.0f);
+    }
+
+    // 4e) Ningún preset de fábrica trae DUST
+    {
+        bool clean = true;
+        for (int k = 0; k < dubzy::kNumFactoryPresets; ++k)
+        {
+            proc.applyFactoryPreset (k);
+            clean &= proc.apvts.getRawParameterValue (dubzy::ids::noise)->load() < 1.0e-6f;
+        }
+        check (clean, "DUST en 0 en todos los presets");
+    }
+
     // 5) Guardar / restaurar estado (incluye patron de usuario)
     {
         proc.randomizeAll();

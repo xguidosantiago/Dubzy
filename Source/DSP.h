@@ -134,6 +134,9 @@ struct AHREnvelope
         return value;
     }
 
+    // suelta la nota (modo MIDI): pasa directo a la caída
+    void release() noexcept { if (stage == Stage::attack || stage == Stage::hold) stage = Stage::release; }
+
     bool isActive() const noexcept { return stage != Stage::idle; }
 };
 
@@ -388,11 +391,11 @@ struct Dust
         if (amount <= 0.0001f) return;
         pinkL += 0.08f * (rng.next() - pinkL);
         pinkR += 0.08f * (rng.next() - pinkR);
-        const float hiss = 0.022f * amount;
+        const float hiss = 0.008f * amount;
 
-        if (rng.next01() < amount * 14.0f / (float) sr)
+        if (rng.next01() < amount * 5.0f / (float) sr)
         {
-            click = rng.next() * 0.25f * amount;
+            click = rng.next() * 0.12f * amount;
             clickDecay = std::exp (-1.0f / (0.0007f * (float) sr));
         }
         const float c = click;

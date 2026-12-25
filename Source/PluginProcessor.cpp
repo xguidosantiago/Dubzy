@@ -16,7 +16,7 @@ DubzyProcessor::DubzyProcessor()
     p.oscA = get (ids::oscA); p.oscB = get (ids::oscB); p.oscBTune = get (ids::oscBTune); p.oscMix = get (ids::oscMix);
     p.fm = get (ids::fm); p.pw = get (ids::pw); p.detune = get (ids::detune); p.sub = get (ids::sub);
     p.attack = get (ids::attack); p.decay = get (ids::decay); p.depth = get (ids::depth); p.inGain = get (ids::inGain);
-    p.pattern = get (ids::pattern); p.rate = get (ids::rate); p.swing = get (ids::swing);
+    p.trigMode = get (ids::trigMode); p.pattern = get (ids::pattern); p.rate = get (ids::rate); p.swing = get (ids::swing);
     p.gate = get (ids::gate); p.accent = get (ids::accent); p.prob = get (ids::prob);
     p.fMode = get (ids::fMode); p.cutoff = get (ids::cutoff); p.reso = get (ids::reso); p.fenv = get (ids::fenv);
     p.lfoRate = get (ids::lfoRate); p.lfoDepth = get (ids::lfoDepth);
@@ -177,6 +177,9 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     const int holdSamples = (int) (p.gate->load() * stepLen / ppqPerSample);
     const int patternIdx  = juce::jlimit (0, kUserPatternIndex, (int) p.pattern->load());
     const float prob = p.prob->load();
+    // 0 = patrón interno, 1 = notas MIDI del piano roll, 2 = sin gate (sólo FX)
+    const int trig = p.trigMode != nullptr ? juce::jlimit (0, kIsSynth ? 1 : 2, (int) p.trigMode->load()) : 0;
+    const bool usePattern = trig == 0, midiMode = trig == 1, gateOff = trig == 2;
     const float dlSamples = (float) (kDelayPpq[juce::jlimit (0, 7, (int) p.dlTime->load())] * 60.0 / bpm * sr);
 
     float* L = buffer.getWritePointer (0);
@@ -189,6 +192,14 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         env.trigger (attackS, decayS, holdSamples, sr);
         uiTriggerCount.fetch_add (1);
     };
+    // modo MIDI: cada nota del piano roll es un golpe que dura lo que dura la nota
+    auto triggerNote = [&] (float vel)
+    {
+        if constexpr (kIsSynth) { buildChord(); if (numTones == 0) return; }
+        stepAmp = (1.0f - acc) + acc * vel;
+        env.trigger (attackS, decayS, (int) (sr * 600.0), sr);
+        uiTriggerCount.fetch_add (1);
+    };
 
     int i = 0;
     auto renderTo = [&] (int end)
@@ -197,7 +208,7 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     {
         // --- reloj: el del host si está en play; si no, uno interno al mismo tempo
         //     (en el sinte, el reloj interno sólo corre mientras hay notas apretadas)
-        const bool clockRuns = playing || ! kIsSynth || numHeld > 0;
+        const bool clockRuns = usePattern && (playing || ! kIsSynth || numHeld > 0);
         if (clockRuns)
         {
         double ppq;
@@ -223,7 +234,7 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         // --- gate: la señal sólo pasa con la envolvente del paso
         stepAmpSm += (stepAmp - stepAmpSm) * 0.004f;
         const float e = env.process();
-        const float gateGain = (1.0f - depth) + depth * e * stepAmpSm;
+        const float gateGain = gateOff ? 1.0f : (1.0f - depth) + depth * e * stepAmpSm;
 
         float l = 0.0f, r = 0.0f;
         if constexpr (kIsSynth)
@@ -280,7 +291,6 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     for (const auto meta : midi)
     {
         renderTo (juce::jlimit (0, n, meta.samplePosition));
-        if constexpr (! kIsSynth) continue;
         const auto m = meta.getMessage();
         if (m.isNoteOn())
         {
@@ -288,7 +298,9 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
             const int note = m.getNoteNumber();
             if (! held[note]) { held[note] = true; ++numHeld; }
             heldVel[note] = m.getFloatVelocity();
-            if (wasEmpty && ! playing)
+            if (midiMode) triggerNote (m.getFloatVelocity());
+            else if (! kIsSynth) {}
+            else if (wasEmpty && ! playing)
             {
                 internalPpq = 0.0;   // reloj interno: arranca en el paso 1
                 lastStep = std::numeric_limits<juce::int64>::min();
@@ -310,16 +322,18 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         {
             const int note = m.getNoteNumber();
             if (held[note]) { held[note] = false; --numHeld; }
+            if (midiMode && numHeld == 0) env.release();
         }
         else if (m.isAllNotesOff() || m.isAllSoundOff())
         {
             std::fill (std::begin (held), std::end (held), false);
             numHeld = 0;
+            if (midiMode) env.release();
         }
     }
     renderTo (n);
     midi.clear();
-    if (kIsSynth && ! playing && numHeld == 0) uiCurrentStep.store (-1);
+    if (! usePattern || (kIsSynth && ! playing && numHeld == 0)) uiCurrentStep.store (-1);
 
     // --- reverb
     {
@@ -393,6 +407,7 @@ void DubzyProcessor::resetAllToDefault()
     for (auto* param : getParameters())
         if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (param))
         {
+            if (rp->getParameterID() == ids::trigMode) continue;   // el modo de disparo no lo pisa un preset
             rp->beginChangeGesture();
             rp->setValueNotifyingHost (rp->getDefaultValue());
             rp->endChangeGesture();
@@ -594,7 +609,7 @@ void DubzyProcessor::randomizeSection (Section section)
             break;
 
         case Section::output:
-            setParam (ids::noise, uni (0.0f, 0.3f));
+            // DUST queda fuera del azar: es opt-in
             break;
     }
     presetName = "* " + presetName.trimCharactersAtStart ("* ");

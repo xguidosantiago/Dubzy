@@ -29,7 +29,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::cutoff, 650 }, { ids::reso, 0.45f }, { ids::fenv, 0.4f }, { ids::dDrive, 0.3f }, { ids::dMix, 0.6f },
         { ids::lfoRate, 0.08f }, { ids::lfoDepth, 0.35f }, { ids::phMix, 0.15f },
         { ids::dlTime, 3 }, { ids::dlFb, 0.68f }, { ids::dlTone, 1900 }, { ids::dlWow, 0.25f }, { ids::dlMix, 0.34f },
-        { ids::rvSize, 0.88f }, { ids::rvMix, 0.3f }, { ids::noise, 0.12f } } },
+        { ids::rvSize, 0.88f }, { ids::rvMix, 0.3f } } },
 
     { "HARBOUR FOG", {
         { ids::chordType, 1 }, { ids::octave, 1 }, { ids::openVoice, 1 }, { ids::oscMix, 0.05f }, { ids::detune, 16 },
@@ -37,7 +37,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::cutoff, 520 }, { ids::reso, 0.3f }, { ids::fenv, 0.3f }, { ids::lfoRate, 0.05f }, { ids::lfoDepth, 0.45f },
         { ids::phRate, 0.06f }, { ids::phDepth, 0.8f }, { ids::phFb, 0.55f }, { ids::phMix, 0.45f },
         { ids::dlTime, 6 }, { ids::dlFb, 0.78f }, { ids::dlTone, 1400 }, { ids::dlWow, 0.4f }, { ids::dlPing, 0.85f }, { ids::dlMix, 0.42f },
-        { ids::rvSize, 0.94f }, { ids::rvDamp, 0.7f }, { ids::rvMix, 0.42f }, { ids::noise, 0.22f } } },
+        { ids::rvSize, 0.94f }, { ids::rvDamp, 0.7f }, { ids::rvMix, 0.42f } } },
 
     { "WORN TAPE", {
         { ids::oscA, 5 }, { ids::oscB, 3 }, { ids::dType, 1 },
@@ -45,7 +45,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::decay, 220 }, { ids::pattern, 10 }, { ids::gate, 0.15f },
         { ids::cutoff, 1200 }, { ids::reso, 0.25f }, { ids::fenv, 0.5f }, { ids::dDrive, 0.45f }, { ids::dMix, 0.6f },
         { ids::dlTime, 3 }, { ids::dlFb, 0.82f }, { ids::dlTone, 1600 }, { ids::dlWow, 0.85f }, { ids::dlPing, 0.4f }, { ids::dlMix, 0.4f },
-        { ids::rvMix, 0.18f }, { ids::noise, 0.38f } } },
+        { ids::rvMix, 0.18f } } },
 
     { "WET CONCRETE", {
         { ids::chordType, 4 }, { ids::octave, 1 }, { ids::oscMix, 0.0f }, { ids::detune, 7 }, { ids::sub, 0.35f },
@@ -77,7 +77,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::cutoff, 700 }, { ids::reso, 0.35f }, { ids::fenv, 0.3f }, { ids::lfoRate, 0.04f }, { ids::lfoDepth, 0.55f },
         { ids::phRate, 0.1f }, { ids::phMix, 0.3f },
         { ids::dlTime, 6 }, { ids::dlFb, 0.8f }, { ids::dlTone, 1700 }, { ids::dlWow, 0.35f }, { ids::dlMix, 0.4f },
-        { ids::rvSize, 0.9f }, { ids::rvMix, 0.36f }, { ids::noise, 0.18f } } },
+        { ids::rvSize, 0.9f }, { ids::rvMix, 0.36f } } },
 
     { "SODIUM LIGHT", {
         { ids::oscA, 2 }, { ids::pw, 0.6f }, { ids::oscB, 0 }, { ids::dType, 2 }, { ids::dDrive, 0.35f }, { ids::dMix, 0.4f },
@@ -93,7 +93,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::decay, 360 }, { ids::pattern, 15 }, { ids::gate, 0.2f },
         { ids::cutoff, 850 }, { ids::reso, 0.3f }, { ids::fenv, 0.35f },
         { ids::dlTime, 4 }, { ids::dlFb, 0.86f }, { ids::dlTone, 1500 }, { ids::dlWow, 0.5f }, { ids::dlPing, 0.9f }, { ids::dlMix, 0.45f },
-        { ids::rvSize, 0.85f }, { ids::rvMix, 0.3f }, { ids::noise, 0.15f } } },
+        { ids::rvSize, 0.85f }, { ids::rvMix, 0.3f } } },
 
     { "GHOST FM", {
         { ids::oscA, 4 }, { ids::oscB, 4 }, { ids::oscBTune, 12 }, { ids::fm, 0.45f },
@@ -149,7 +149,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::cutoff, 700 }, { ids::reso, 0.25f }, { ids::fenv, 0.3f }, { ids::lfoRate, 0.06f }, { ids::lfoDepth, 0.5f },
         { ids::phRate, 0.05f }, { ids::phDepth, 1.0f }, { ids::phFb, 0.6f }, { ids::phMix, 0.6f },
         { ids::dlTime, 7 }, { ids::dlFb, 0.75f }, { ids::dlMix, 0.4f },
-        { ids::rvSize, 0.96f }, { ids::rvMix, 0.45f }, { ids::noise, 0.2f } } },
+        { ids::rvSize, 0.96f }, { ids::rvMix, 0.45f } } },
 
     { "ROLLER", {
         { ids::chordType, 1 }, { ids::octave, 1 }, { ids::oscMix, 0.1f }, { ids::detune, 10 },
@@ -193,21 +193,21 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::cutoff, 750 }, { ids::reso, 0.45f }, { ids::fenv, 0.45f }, { ids::lfoRate, 0.08f }, { ids::lfoDepth, 0.35f },
         { ids::dType, 1 }, { ids::dDrive, 0.35f }, { ids::dMix, 0.5f }, { ids::phMix, 0.15f },
         { ids::dlTime, 3 }, { ids::dlFb, 0.7f }, { ids::dlTone, 1900 }, { ids::dlWow, 0.25f }, { ids::dlMix, 0.38f },
-        { ids::rvSize, 0.88f }, { ids::rvMix, 0.3f }, { ids::noise, 0.1f } } },
+        { ids::rvSize, 0.88f }, { ids::rvMix, 0.3f } } },
 
     { "HARBOUR FOG", {
         { ids::attack, 5 }, { ids::decay, 520 }, { ids::pattern, 6 }, { ids::swing, 0.15f }, { ids::gate, 0.3f },
         { ids::cutoff, 650 }, { ids::reso, 0.3f }, { ids::fenv, 0.3f }, { ids::lfoRate, 0.05f }, { ids::lfoDepth, 0.45f },
         { ids::phRate, 0.06f }, { ids::phDepth, 0.8f }, { ids::phFb, 0.55f }, { ids::phMix, 0.45f },
         { ids::dlTime, 6 }, { ids::dlFb, 0.8f }, { ids::dlTone, 1400 }, { ids::dlWow, 0.4f }, { ids::dlPing, 0.85f }, { ids::dlMix, 0.45f },
-        { ids::rvSize, 0.94f }, { ids::rvDamp, 0.7f }, { ids::rvMix, 0.42f }, { ids::noise, 0.18f } } },
+        { ids::rvSize, 0.94f }, { ids::rvDamp, 0.7f }, { ids::rvMix, 0.42f } } },
 
     { "WORN TAPE", {
         { ids::decay, 200 }, { ids::pattern, 10 }, { ids::gate, 0.15f },
         { ids::cutoff, 1400 }, { ids::reso, 0.25f }, { ids::fenv, 0.5f },
         { ids::dType, 0 }, { ids::dDrive, 0.55f }, { ids::dTone, 3500 }, { ids::dMix, 0.7f },
         { ids::dlTime, 3 }, { ids::dlFb, 0.82f }, { ids::dlTone, 1600 }, { ids::dlWow, 0.85f }, { ids::dlPing, 0.4f }, { ids::dlMix, 0.42f },
-        { ids::rvMix, 0.18f }, { ids::noise, 0.32f } } },
+        { ids::rvMix, 0.18f } } },
 
     { "WET CONCRETE", {
         { ids::decay, 170 }, { ids::pattern, 27 }, { ids::gate, 0.12f }, { ids::accent, 0.8f },
@@ -226,7 +226,7 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::cutoff, 800 }, { ids::reso, 0.35f }, { ids::fenv, 0.3f }, { ids::lfoRate, 0.04f }, { ids::lfoDepth, 0.55f },
         { ids::phRate, 0.1f }, { ids::phMix, 0.3f },
         { ids::dlTime, 6 }, { ids::dlFb, 0.8f }, { ids::dlTone, 1700 }, { ids::dlWow, 0.35f }, { ids::dlMix, 0.42f },
-        { ids::rvSize, 0.9f }, { ids::rvMix, 0.36f }, { ids::noise, 0.15f } } },
+        { ids::rvSize, 0.9f }, { ids::rvMix, 0.36f } } },
 
     { "FUZZ CHOPPER", {
         { ids::attack, 0.5f }, { ids::decay, 120 }, { ids::pattern, 12 }, { ids::gate, 0.1f }, { ids::accent, 0.9f },
@@ -244,14 +244,14 @@ inline const FactoryPreset kFactoryPresets[] =
         { ids::decay, 360 }, { ids::pattern, 15 }, { ids::gate, 0.2f },
         { ids::cutoff, 950 }, { ids::reso, 0.3f }, { ids::fenv, 0.35f },
         { ids::dlTime, 4 }, { ids::dlFb, 0.86f }, { ids::dlTone, 1500 }, { ids::dlWow, 0.5f }, { ids::dlPing, 0.9f }, { ids::dlMix, 0.45f },
-        { ids::rvSize, 0.85f }, { ids::rvMix, 0.3f }, { ids::noise, 0.12f } } },
+        { ids::rvSize, 0.85f }, { ids::rvMix, 0.3f } } },
 
     { "BANDPASS RADIO", {
         { ids::decay, 240 }, { ids::pattern, 8 }, { ids::gate, 0.18f }, { ids::accent, 1.0f },
         { ids::fMode, 1 }, { ids::cutoff, 1100 }, { ids::reso, 0.5f }, { ids::fenv, 0.35f }, { ids::lfoRate, 0.15f }, { ids::lfoDepth, 0.4f },
         { ids::dType, 1 }, { ids::dDrive, 0.4f }, { ids::dMix, 0.5f },
         { ids::phRate, 0.5f }, { ids::phMix, 0.35f },
-        { ids::dlTime, 3 }, { ids::dlFb, 0.6f }, { ids::dlMix, 0.32f }, { ids::rvMix, 0.25f }, { ids::noise, 0.2f } } },
+        { ids::dlTime, 3 }, { ids::dlFb, 0.6f }, { ids::dlMix, 0.32f }, { ids::rvMix, 0.25f } } },
 
     { "HIGHPASS SHIMMER", {
         { ids::attack, 3 }, { ids::decay, 300 }, { ids::pattern, 49 }, { ids::rate, 4 }, { ids::gate, 0.2f },
@@ -271,7 +271,7 @@ inline const FactoryPreset kFactoryPresets[] =
     { "SOFT TREMOLO", {
         { ids::attack, 40 }, { ids::decay, 400 }, { ids::depth, 0.6f }, { ids::pattern, 13 }, { ids::rate, 1 }, { ids::gate, 0.5f },
         { ids::cutoff, 6000 }, { ids::fenv, 0.1f },
-        { ids::dMix, 0.0f }, { ids::phMix, 0.3f }, { ids::dlMix, 0.15f }, { ids::rvMix, 0.15f }, { ids::noise, 0.0f } } },
+        { ids::dMix, 0.0f }, { ids::phMix, 0.3f }, { ids::dlMix, 0.15f }, { ids::rvMix, 0.15f } } },
 
     { "EMPTY WAREHOUSE", {
         { ids::decay, 400 }, { ids::pattern, 46 }, { ids::gate, 0.25f },

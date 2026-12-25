@@ -50,6 +50,7 @@ public:
     void setColumns (int c) { columns = c; }
     IconButton dice { IconButton::Icon::shuffle, "Randomize" };
     juce::Component* headerExtra = nullptr;
+    int headerExtraWidth = 78;
     juce::Rectangle<int> knobArea;
     juce::Rectangle<int> getContentArea() const { return getLocalBounds().reduced (10, 0).withTrimmedTop (34).withTrimmedBottom (8); }
 
@@ -129,6 +130,8 @@ private:
 #endif
 
     juce::ToggleButton openToggle { "OPEN" };
+    juce::ComboBox trigBox;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> trigAttachment;
     std::unique_ptr<ButtonAttachment> openAttachment;
 
     StepGrid grid { proc };

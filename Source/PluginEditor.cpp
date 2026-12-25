@@ -113,7 +113,7 @@ void Panel::resized()
 {
     dice.setBounds (getWidth() - 34, 6, 26, 24);
     if (headerExtra != nullptr)
-        headerExtra->setBounds (getWidth() - 34 - 84, 7, 78, 22);
+        headerExtra->setBounds (getWidth() - 40 - headerExtraWidth, 7, headerExtraWidth, 22);
 
     auto area = knobArea.isEmpty() ? getContentArea() : knobArea;
     if (knobs.isEmpty()) return;
@@ -146,7 +146,7 @@ void Panel::paint (Graphics& g)
     g.drawText (number, 12, 8, 20, 20, Justification::centredLeft, false);
     g.setFont (DubzyLookAndFeel::spaced (l->semi (12.0f), 0.04f));
     g.setColour (colours::text);
-    g.drawFittedText (title, 32, 8, getWidth() - 66 - (headerExtra != nullptr ? 84 : 0), 20, Justification::centredLeft, 1, 0.7f);
+    g.drawFittedText (title, 32, 8, getWidth() - 66 - (headerExtra != nullptr ? headerExtraWidth + 6 : 0), 20, Justification::centredLeft, 1, 0.7f);
 
     g.setColour (colours::well.withAlpha (0.9f));
     g.fillRect (1.0f, 35.0f, r.getWidth(), 1.0f);
@@ -173,6 +173,7 @@ int StepGrid::stepAt (Point<float> pt) const
 
 void StepGrid::mouseDown (const MouseEvent& e)
 {
+    if ((int) proc.apvts.getRawParameterValue (ids::trigMode)->load() != 0) return;
     const int i = stepAt (e.position);
     if (i >= 0) { proc.editStep (i); repaint(); }
 }
@@ -234,6 +235,23 @@ void StepGrid::paint (Graphics& g)
         g.setFont (l->cond (11.0f));
         g.setColour (isCurrent ? colours::accent : i % 4 == 0 ? colours::dim : colours::faint);
         g.drawText (String (i + 1), Rectangle<float> (r.getX(), r.getBottom() + 4.0f, r.getWidth(), 14.0f), Justification::centred, false);
+    }
+
+    // patrón desactivado: velo sobre la grilla con la explicación
+    const int trig = (int) proc.apvts.getRawParameterValue (ids::trigMode)->load();
+    if (trig != 0)
+    {
+        g.setColour (colours::bg.withAlpha (0.82f));
+        g.fillRect (getLocalBounds());
+        g.setColour (colours::accent);
+        g.setFont (l->semi (15.0f));
+        const String title = trig == 1 ? "MIDI MODE" : "GATE OFF";
+        const String sub = trig == 1 ? "Each note in your piano roll triggers a hit and lasts as long as the note."
+                                     : "No rhythmic gate: the signal goes straight into the effects.";
+        g.drawText (title, getLocalBounds().withTrimmedBottom (getHeight() / 2 - 4), Justification::centredBottom, false);
+        g.setColour (colours::dim);
+        g.setFont (l->medium (12.0f));
+        g.drawText (sub, getLocalBounds().withTrimmedTop (getHeight() / 2 + 6), Justification::centredTop, true);
     }
 }
 
@@ -388,6 +406,13 @@ MainView::MainView (DubzyProcessor& p) : proc (p)
     rhythm.addKnob (knob (ids::prob,   "PROB."));
     for (auto* c : std::initializer_list<Component*> { &grid, &lcd, &prevPattern, &nextPattern, &pickPattern, &genPattern })
         rhythm.addAndMakeVisible (c);
+    if (auto* tp = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (ids::trigMode)))
+        for (int k = 0; k < tp->choices.size(); ++k) trigBox.addItem ("TRIGGER: " + tp->choices[k], k + 1);
+    trigAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ids::trigMode, trigBox);
+    trigBox.setTooltip ("PATTERN: internal rhythm  |  MIDI: notes from your piano roll trigger each hit" + juce::String (kIsSynth ? "" : "  |  OFF: no gate, effects only"));
+    rhythm.addAndMakeVisible (trigBox);
+    rhythm.headerExtra = &trigBox;
+    rhythm.headerExtraWidth = 210;
     prevPattern.onClick = [this] { proc.stepPattern (-1); };
     nextPattern.onClick = [this] { proc.stepPattern (1); };
     pickPattern.onClick = [this] { proc.randomPickPattern(); };

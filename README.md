@@ -9,12 +9,27 @@ Dos plugins VST3 / AU que comparten el mismo motor de ritmo y efectos:
 
 ![DUBZY FX](docs/dubzy_fx_ui.png)
 
+## Descargar
+
+Plugins listos para usar (se actualizan solos cada vez que se compila):
+
+- **Windows (VST3):** [DUBZY-Windows-VST3.zip](https://github.com/xguidosantiago/Dubzy/releases/latest/download/DUBZY-Windows-VST3.zip)
+- **macOS (VST3 + AU):** [DUBZY-macOS-VST3-AU.zip](https://github.com/xguidosantiago/Dubzy/releases/latest/download/DUBZY-macOS-VST3-AU.zip)
+
+O mirá todas las versiones en [Releases](https://github.com/xguidosantiago/Dubzy/releases).
+
+**Instalación en Windows:** descomprimí y copiá las carpetas `DUBZY FX.vst3` y `DUBZY SYNTH.vst3` enteras a `C:\Program Files\Common Files\VST3\`. En Ableton: *Preferences → Plug-ins → Rescan*.
+
+**Instalación en macOS:** los `.vst3` de la carpeta `VST3` van en `~/Library/Audio/Plug-Ins/VST3/` y los `.component` de la carpeta `AU` van en `~/Library/Audio/Plug-Ins/Components/`. Después ejecutá el comando `xattr` de la sección *Compilar → macOS* para que macOS no los bloquee.
+
 ## DUBZY FX
 
 Recibe la señal que le llega (por ejemplo un acorde sostenido de Operator) y la **recorta con el patrón rítmico**, sincronizado al tempo. Después la pasa por filtro, distorsión, phaser, delay de cinta y reverb. Las colas del delay y la reverb siguen sonando entre golpe y golpe.
 
 - **SHAPE**: forma de cada golpe. ATTACK, DECAY, DEPTH (cuánto recorta: 100% = silencio total entre golpes, menos = tipo trémolo) e INPUT (ganancia de entrada).
-- **OUTPUT**: DUST (siseo de cinta y vinilo), DRY/WET (mezcla con la señal original) y VOLUME.
+- **OUTPUT**: DUST (siseo de cinta y vinilo, apagado por defecto), DRY/WET (mezcla con la señal original) y VOLUME.
+
+**Modo MIDI en el FX:** el efecto necesita recibir notas. En Ableton, creá una pista MIDI, escribí el ritmo en un clip y en *MIDI To* elegí la pista donde está DUBZY FX y luego "DUBZY FX". En FL Studio, en el plugin elegí un puerto MIDI de entrada y mandale las notas desde un canal *MIDI Out* con el mismo puerto.
 
 **Uso típico:** en una pista MIDI con Operator, escribí acordes largos en el clip y poné DUBZY FX después de Operator. Con el transporte parado sigue funcionando con su propio reloj, al tempo del proyecto.
 
@@ -33,6 +48,7 @@ Escribís **una nota** en el clip MIDI y DUBZY SYNTH arma el acorde y lo toca co
 
 ## Compartido por los dos
 
+- **TRIGGER** (arriba del módulo de ritmo): **PATTERN** usa el patrón interno; **MIDI** hace que cada nota de tu piano roll dispare un golpe que dura lo que dura la nota (para escribir tus propios ritmos en Ableton, FL Studio, etc.); **OFF** (sólo FX) apaga el gate y deja sólo los efectos.
 - **RHYTHM**: **64 patrones de fábrica** de 16 pasos y un patrón **USER** que se edita con clics en los pasos (acento → normal → fantasma → silencio). Velocidad de 1/4 a 1/32 con tresillos, swing, gate, acento y probabilidad. Sincroniza con el transporte de Ableton.
 - **FILTER**: LOWPASS / BANDPASS / HIGHPASS de 24 dB con resonancia, envolvente por golpe y LFO lento.
 - **DISTORTION**: cuatro tipos y controles DRIVE, TONE y MIX.
