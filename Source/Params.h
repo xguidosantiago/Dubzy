@@ -148,7 +148,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
     StringArray patternNames;
     for (int i = 0; i < kNumFactoryPatterns; ++i) patternNames.add (kPatterns[i].name);
     patternNames.add ("USER");
-    addC (ids::trigMode, "Trigger Mode", kIsSynth ? StringArray { "PATTERN", "MIDI" } : StringArray { "PATTERN", "MIDI", "OFF" }, 0);
+    addC (ids::trigMode, "Trigger Mode", kIsSynth ? StringArray { "PATTERN", "MIDI" } : StringArray { "PATTERN", "OFF" }, 0);
     addC (ids::pattern, "Pattern", patternNames, 0);
     addC (ids::rate,    "Rate", kRateNames, 3);
     addF (ids::swing,  "Swing",  { 0.0f, 1.0f }, 0.1f, [] (float v, int) { return String (roundToInt (50.0f + 25.0f * v)) + "%"; });

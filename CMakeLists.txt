@@ -46,7 +46,7 @@ function(dubzy_add_variant target product code is_synth)
     if(is_synth)
         set(kind_args IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE VST3_CATEGORIES Instrument Synth AU_MAIN_TYPE kAudioUnitType_MusicDevice)
     else()
-        set(kind_args IS_SYNTH FALSE NEEDS_MIDI_INPUT TRUE VST3_CATEGORIES Fx Delay AU_MAIN_TYPE kAudioUnitType_MusicEffect)
+        set(kind_args IS_SYNTH FALSE NEEDS_MIDI_INPUT FALSE VST3_CATEGORIES Fx Delay AU_MAIN_TYPE kAudioUnitType_Effect)
     endif()
 
     juce_add_plugin(${target}

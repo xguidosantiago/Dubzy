@@ -29,8 +29,6 @@ Recibe la señal que le llega (por ejemplo un acorde sostenido de Operator) y la
 - **SHAPE**: forma de cada golpe. ATTACK, DECAY, DEPTH (cuánto recorta: 100% = silencio total entre golpes, menos = tipo trémolo) e INPUT (ganancia de entrada).
 - **OUTPUT**: DUST (siseo de cinta y vinilo, apagado por defecto), DRY/WET (mezcla con la señal original) y VOLUME.
 
-**Modo MIDI en el FX:** el efecto necesita recibir notas. En Ableton, creá una pista MIDI, escribí el ritmo en un clip y en *MIDI To* elegí la pista donde está DUBZY FX y luego "DUBZY FX". En FL Studio, en el plugin elegí un puerto MIDI de entrada y mandale las notas desde un canal *MIDI Out* con el mismo puerto.
-
 **Uso típico:** en una pista MIDI con Operator, escribí acordes largos en el clip y poné DUBZY FX después de Operator. Con el transporte parado sigue funcionando con su propio reloj, al tempo del proyecto.
 
 ## DUBZY SYNTH
@@ -48,7 +46,9 @@ Escribís **una nota** en el clip MIDI y DUBZY SYNTH arma el acorde y lo toca co
 
 ## Compartido por los dos
 
-- **TRIGGER** (arriba del módulo de ritmo): **PATTERN** usa el patrón interno; **MIDI** hace que cada nota de tu piano roll dispare un golpe que dura lo que dura la nota (para escribir tus propios ritmos en Ableton, FL Studio, etc.); **OFF** (sólo FX) apaga el gate y deja sólo los efectos.
+- **TRIGGER** (arriba del módulo de ritmo):
+  - En **DUBZY SYNTH**: **PATTERN** usa el patrón interno; **MIDI** hace que cada nota de tu piano roll dispare un golpe que dura lo que dura la nota, para escribir tus propios ritmos.
+  - En **DUBZY FX**: **PATTERN** recorta con el patrón; **OFF** apaga el gate y deja sólo los efectos.
 - **RHYTHM**: **64 patrones de fábrica** de 16 pasos y un patrón **USER** que se edita con clics en los pasos (acento → normal → fantasma → silencio). Velocidad de 1/4 a 1/32 con tresillos, swing, gate, acento y probabilidad. Sincroniza con el transporte de Ableton.
 - **FILTER**: LOWPASS / BANDPASS / HIGHPASS de 24 dB con resonancia, envolvente por golpe y LFO lento.
 - **DISTORTION**: cuatro tipos y controles DRIVE, TONE y MIX.

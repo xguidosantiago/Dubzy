@@ -198,7 +198,8 @@ int main (int argc, char** argv)
         check (loud > 0.05f && quiet < loud * 0.05f, "gate recorta la entrada (silencio " + String (quiet, 4) + " / golpe " + String (loud, 3) + ")");
     }
 
-    // 4c) Modo MIDI: el golpe sigue a las notas del piano roll (sin patrón)
+    // 4c) Modo MIDI (sólo SYNTH): el golpe sigue a las notas del piano roll
+    if (dubzy::kIsSynth)
     {
         proc.applyFactoryPreset (0);
         for (auto* id : { dubzy::ids::dlMix, dubzy::ids::rvMix, dubzy::ids::phMix, dubzy::ids::dMix })
@@ -240,7 +241,7 @@ int main (int argc, char** argv)
     {
         proc.applyFactoryPreset (0);
         auto* tm = proc.apvts.getParameter (dubzy::ids::trigMode);
-        tm->setValueNotifyingHost (tm->convertTo0to1 (2.0f));
+        tm->setValueNotifyingHost (tm->convertTo0to1 (1.0f));   // FX: 1 = OFF
         for (auto* id : { dubzy::ids::dlMix, dubzy::ids::rvMix, dubzy::ids::phMix, dubzy::ids::dMix })
             proc.apvts.getParameter (id)->setValueNotifyingHost (0.0f);
         proc.prepareToPlay (kSr, kBlock);

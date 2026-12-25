@@ -238,7 +238,8 @@ void StepGrid::paint (Graphics& g)
     }
 
     // patrón desactivado: velo sobre la grilla con la explicación
-    const int trig = (int) proc.apvts.getRawParameterValue (ids::trigMode)->load();
+    const int raw = (int) proc.apvts.getRawParameterValue (ids::trigMode)->load();
+    const int trig = kIsSynth ? raw : (raw == 1 ? 2 : 0);
     if (trig != 0)
     {
         g.setColour (colours::bg.withAlpha (0.82f));
@@ -409,7 +410,8 @@ MainView::MainView (DubzyProcessor& p) : proc (p)
     if (auto* tp = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (ids::trigMode)))
         for (int k = 0; k < tp->choices.size(); ++k) trigBox.addItem ("TRIGGER: " + tp->choices[k], k + 1);
     trigAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ids::trigMode, trigBox);
-    trigBox.setTooltip ("PATTERN: internal rhythm  |  MIDI: notes from your piano roll trigger each hit" + juce::String (kIsSynth ? "" : "  |  OFF: no gate, effects only"));
+    trigBox.setTooltip (kIsSynth ? "PATTERN: internal rhythm  |  MIDI: notes from your piano roll trigger each hit"
+                                 : "PATTERN: internal rhythm  |  OFF: no gate, effects only");
     rhythm.addAndMakeVisible (trigBox);
     rhythm.headerExtra = &trigBox;
     rhythm.headerExtraWidth = 210;

@@ -178,7 +178,9 @@ void DubzyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     const int patternIdx  = juce::jlimit (0, kUserPatternIndex, (int) p.pattern->load());
     const float prob = p.prob->load();
     // 0 = patrón interno, 1 = notas MIDI del piano roll, 2 = sin gate (sólo FX)
-    const int trig = p.trigMode != nullptr ? juce::jlimit (0, kIsSynth ? 1 : 2, (int) p.trigMode->load()) : 0;
+    //    SYNTH: PATTERN(0) / MIDI(1)      FX: PATTERN(0) / OFF(1 -> 2)
+    const int rawTrig = p.trigMode != nullptr ? juce::jlimit (0, 1, (int) p.trigMode->load()) : 0;
+    const int trig = kIsSynth ? rawTrig : (rawTrig == 1 ? 2 : 0);
     const bool usePattern = trig == 0, midiMode = trig == 1, gateOff = trig == 2;
     const float dlSamples = (float) (kDelayPpq[juce::jlimit (0, 7, (int) p.dlTime->load())] * 60.0 / bpm * sr);
 

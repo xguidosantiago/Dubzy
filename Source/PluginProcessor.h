@@ -27,7 +27,7 @@ public:
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return dubzy::kIsSynth ? "DUBZY SYNTH" : "DUBZY FX"; }
-    bool acceptsMidi() const override  { return true; }
+    bool acceptsMidi() const override  { return dubzy::kIsSynth; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 10.0; }
