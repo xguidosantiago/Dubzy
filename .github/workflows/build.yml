@@ -1,6 +1,5 @@
-# Compila DUBZY FX y DUBZY SYNTH para Windows y macOS en los servidores de GitHub.
-# Subí esta carpeta a un repo de GitHub, entrá a la pestaña "Actions",
-# elegí "Build DUBZY" -> "Run workflow", y descargá los plugins desde "Artifacts".
+# Compila DUBZY FX y DUBZY SYNTH para Windows y macOS en los servidores de GitHub
+# y publica los plugins en el Release "latest" del repo (enlace fijo para el README).
 name: Build DUBZY
 
 on:
@@ -33,22 +32,52 @@ jobs:
         if: runner.os == 'macOS'
         run: cmake --build build --config Release --target DubzyFX_VST3 DubzySynth_VST3 DubzyFX_AU DubzySynth_AU --parallel
 
-      - name: Subir plugins (Windows)
+      - name: Empaquetar (Windows)
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: DUBZY-Windows-VST3
-          path: |
-            build/DubzyFX_artefacts/Release/VST3/
-            build/DubzySynth_artefacts/Release/VST3/
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -Recurse "build/DubzyFX_artefacts/Release/VST3/DUBZY FX.vst3" dist/
+          Copy-Item -Recurse "build/DubzySynth_artefacts/Release/VST3/DUBZY SYNTH.vst3" dist/
+          Compress-Archive -Path dist/* -DestinationPath DUBZY-Windows-VST3.zip
 
-      - name: Subir plugins (macOS)
+      - name: Empaquetar (macOS)
         if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p dist/VST3 dist/AU
+          cp -R "build/DubzyFX_artefacts/Release/VST3/DUBZY FX.vst3" "build/DubzySynth_artefacts/Release/VST3/DUBZY SYNTH.vst3" dist/VST3/
+          cp -R "build/DubzyFX_artefacts/Release/AU/DUBZY FX.component" "build/DubzySynth_artefacts/Release/AU/DUBZY SYNTH.component" dist/AU/
+          # firma ad-hoc de todo el bundle (todas las arquitecturas): evita que Apple Silicon lo rechace
+          for b in dist/VST3/*.vst3 dist/AU/*.component; do codesign --force --deep --sign - "$b"; codesign --verify --deep --strict "$b"; done
+          (cd dist && ditto -c -k --sequesterRsrc . ../DUBZY-macOS-VST3-AU.zip)
+
+      - name: Subir artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DUBZY-macOS-VST3-AU
-          path: |
-            build/DubzyFX_artefacts/Release/VST3/
-            build/DubzySynth_artefacts/Release/VST3/
-            build/DubzyFX_artefacts/Release/AU/
-            build/DubzySynth_artefacts/Release/AU/
+          name: ${{ runner.os == 'Windows' && 'DUBZY-Windows-VST3' || 'DUBZY-macOS-VST3-AU' }}
+          path: ${{ runner.os == 'Windows' && 'DUBZY-Windows-VST3.zip' || 'DUBZY-macOS-VST3-AU.zip' }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Bajar los plugins compilados
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publicar en el Release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release delete latest --repo "${{ github.repository }}" --yes --cleanup-tag || true
+          gh release create latest dist/*.zip \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.ref_name }}" \
+            --title "DUBZY (última versión)" \
+            --notes "Compilado automáticamente desde ${{ github.ref_name }}. Windows: copiá las dos carpetas .vst3 a C:\\Program Files\\Common Files\\VST3. macOS: ver README."
